@@ -12,6 +12,8 @@
 </div>
 <!-- END public-repo-header -->
 
+[Where should we talk?](GENESIS.md) · how a repository map became a question about projection.
+
 When several people, each with their own coding agents, build in parallel, the work moves faster
 than the team's shared picture of it. Overlaps and stalled work are discovered at merge time.
 Observstory reads your repository's **in-flight work** (open PRs, unmerged branches, direct
