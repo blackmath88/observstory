@@ -4,7 +4,7 @@ When several people each build with their own coding agent, the work can move fa
 
 ## Why I noticed
 
-I work in change management at a university. I spend much of my time on the gap between what a team believes is happening and what is actually happening, and the person who closes that gap by hand becomes the integration layer. Observstory moved that job from a person to a model of the repository. I'm describing my own motive here. The commit history doesn't prove it.
+I work in change management at a university. I spend much of my time on the gap between what a team believes is happening and what is actually happening, and the person who closes that gap by hand becomes the integration layer. Observstory moved that job from a person to a model of the repository.
 
 ## One day, many turns
 
@@ -20,7 +20,7 @@ Here the family story needs a caveat. The README of the first commit knows nothi
 
 ## Afterwards
 
-After 28 September the repository went quiet, apart from a header commit on 16 October. On 31 October it was reopened for a [frontend rewrite plan](docs/plans/OBSERVATORY-REWRITE.md): an Observatory workspace, Project Knowledge, and a Project Memory with versioned history. That plan is explicit that it is not a release approval, and the README still calls the older Project Map the default. An open pull request in this repository is a pilot for refreshing the Observatory on an owned host without Actions. Whether it is current or stalled is not something this essay can tell you. Check the PR.
+After 28 September the repository went quiet, apart from a header commit on 16 October. On 31 October it was reopened for a [frontend rewrite plan](docs/plans/OBSERVATORY-REWRITE.md): an Observatory workspace, Project Knowledge, and a Project Memory with versioned history. That plan is explicit that it is not a release approval, and the README still calls the older Project Map the default. An open pull request in this repository is a pilot for refreshing the Observatory on an owned host without Actions. It was still open on 15 December 2026.
 
 ## The larger question
 
