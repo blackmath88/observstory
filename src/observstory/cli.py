@@ -9,6 +9,10 @@
                                           agent surface: changes-since ISO | work-near PATH.. |
                                           overlaps [PATH] | open-loops | handoff
   observstory validate SNAPSHOT
+  observstory portfolio REPOS_JSON [--summary F] [--registry F] [--today D] [--out F]
+                                          report-only portfolio checks over a portfolio inventory (always exits 0)
+  observstory prearchive FACTS_JSON       pre-archive checklist; never archives, at best 'clear-for-human-approval'
+  observstory completion RECORD_JSON      validate an agent-completion/v1 record against independently observed facts
   observstory checkin propose NOTES --label L --at ISO   notes -> PROPOSED items in .observstory/coordination.json
   observstory checkin confirm SESSION --by NAME          PROPOSED -> DECLARED (only a named person can)
   observstory checkin pending                            list items awaiting confirmation
@@ -363,6 +367,36 @@ def cmd_validate(args) -> None:
     raise SystemExit(1 if errors else 0)
 
 
+def _read_json(path: str):
+    return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+
+
+def cmd_portfolio(args) -> None:
+    from . import portfolio as portfolio_mod
+    report = portfolio_mod.run_checks(
+        _read_json(args.repos), summary=_read_json(args.summary) if args.summary else None,
+        registry=_read_json(args.registry) if args.registry else None, today=args.today)
+    text = json.dumps(report, indent=2, ensure_ascii=False)
+    if args.out:
+        pathlib.Path(args.out).write_text(text + "\n", encoding="utf-8")
+        print(f"wrote {args.out}: {len(report['findings'])} findings (report-only)")
+    else:
+        print(text)
+
+
+def cmd_prearchive(args) -> None:
+    from . import prearchive as prearchive_mod
+    print(json.dumps(prearchive_mod.evaluate_prearchive(_read_json(args.facts)), indent=2))
+
+
+def cmd_completion(args) -> None:
+    from . import completion as completion_mod
+    data = _read_json(args.record)
+    result = completion_mod.validate_completion(data.get("record"), data.get("observed_facts"))
+    print(json.dumps(result, indent=2))
+    raise SystemExit({"accepted": 0, "unverified": 3}.get(result["status"], 1))
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(prog="observstory", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -469,8 +503,19 @@ def main(argv=None) -> None:
     mp.add_argument("--out")
     v = sub.add_parser("validate")
     v.add_argument("snapshot")
+    pf = sub.add_parser("portfolio", help="report-only checks over a portfolio inventory")
+    pf.add_argument("repos")
+    pf.add_argument("--summary")
+    pf.add_argument("--registry")
+    pf.add_argument("--today")
+    pf.add_argument("--out")
+    pa = sub.add_parser("prearchive", help="pre-archive checklist (never archives)")
+    pa.add_argument("facts")
+    cm = sub.add_parser("completion", help="validate an agent-completion/v1 record")
+    cm.add_argument("record")
     args = parser.parse_args(argv)
     handlers = {"build": cmd_build, "derive": cmd_derive, "render": cmd_render, "query": cmd_query, "checkin": cmd_checkin,
-                "validate": cmd_validate, "knowledge": cmd_knowledge, "memory": cmd_memory, None: cmd_build}
+                "validate": cmd_validate, "portfolio": cmd_portfolio, "prearchive": cmd_prearchive,
+                "completion": cmd_completion, "knowledge": cmd_knowledge, "memory": cmd_memory, None: cmd_build}
     handlers[args.cmd](args)
 
